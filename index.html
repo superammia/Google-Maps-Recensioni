@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calcolatore Strategico Google Maps</title>
+    <meta name="description" content="Strumento professionale per raggiungere 4.7 stelle su Google Maps">
+    <meta name="keywords" content="google maps, posizionamento, ristoranti, recensioni, ROI">
+    <meta name="author" content="Strategic Maps Calculator">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .target-banner {
+            background: linear-gradient(135deg, #ff6b6b, #ffa726);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+
+        .input-section {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #555;
+        }
+
+        .input-group input, .input-group select {
+            padding: 12px 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px 5px;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .results-section {
+            display: none;
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .result-card {
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            text-align: center;
+        }
+
+        .result-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .result-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .strategy-section {
+            background: #e8f5e8;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #4caf50;
+            margin: 20px 0;
+        }
+
+        .strategy-section h3 {
+            color: #2e7d32;
+            margin-bottom: 15px;
+        }
+
+        .timeline-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.9rem;
+        }
+
+        .timeline-table th {
+            background: #667eea;
+            color: white;
+            padding: 12px 8px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .timeline-table td {
+            padding: 10px 8px;
+            text-align: center;
+            border: 1px solid #ddd;
+        }
+
+        .timeline-table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .success-box {
+            background: #e8f5e8;
+            border: 2px solid #4caf50;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+
+        .success-box h4 {
+            color: #2e7d32;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .input-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Calcolatore Strategico Google Maps</h1>
+            <p>Raggiungi 4.7 stelle con la strategia ottimale</p>
+        </div>
+
+        <div class="target-banner">
+            🌟 OBIETTIVO: Portare il tuo locale a 4.7 STELLE ⭐⭐⭐⭐⭐
+        </div>
+
+        <div class="input-section">
+            <h2 style="color: #333; margin-bottom: 20px;">📊 Dati del Tuo Locale</h2>
+            <div class="input-grid">
+                <div class="input-group">
+                    <label for="current-rating">⭐ Rating Attuale su Google Maps</label>
+                    <input type="number" id="current-rating" step="0.1" min="1" max="5" placeholder="es. 4.0">
+                </div>
+                <div class="input-group">
+                    <label for="restaurant-type">🍽️ Tipo di Locale</label>
+                    <select id="restaurant-type">
+                        <option value="trattoria">Trattoria/Pizzeria</option>
+                        <option value="ristorante">Ristorante Tradizionale</option>
+                        <option value="fine-dining">Fine Dining</option>
+                        <option value="fast-casual">Fast Casual</option>
+                        <option value="etnico">Cucina Etnica</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="location-type">📍 Tipo Zona</label>
+                    <select id="location-type">
+                        <option value="centro">Centro Storico</option>
+                        <option value="turistico">Zona Turistica</option>
+                        <option value="business">Quartiere Business</option>
+                        <option value="residenziale">Zona Residenziale</option>
+                        <option value="periferia">Periferia</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="current-clients">👥 Clienti al Giorno</label>
+                    <input type="number" id="current-clients" min="10" placeholder="es. 35">
+                </div>
+                <div class="input-group">
+                    <label for="average-price">💰 Scontrino Medio</label>
+                    <input type="number" id="average-price" min="5" placeholder="es. 20">
+                </div>
+                <div class="input-group">
+                    <label for="targeting-strategy">🎯 Strategia Distribuzione</label>
+                    <select id="targeting-strategy">
+                        <option value="standard">Standard (25% conversion)</option>
+                        <option value="selective">Selettiva (70% conversion)</option>
+                        <option value="expert">Expert (85% conversion)</option>
+                    </select>
+                </div>
+            </div>
+            
+            <button class="btn" onclick="calculateStrategy()">🚀 Calcola Strategia per 4.7 Stelle</button>
+        </div>
+
+        <div id="results" class="results-section">
+            <h2 style="color: #333; margin-bottom: 20px;">📈 Il Tuo Piano Strategico</h2>
+            
+            <div class="results-grid">
+                <div class="result-card">
+                    <span class="result-value">4.7⭐</span>
+                    <div class="result-label">Obiettivo Fisso</div>
+                </div>
+                <div class="result-card">
+                    <span class="result-value" id="reviews-needed">-</span>
+                    <div class="result-label">Recensioni 5⭐ Necessarie</div>
+                </div>
+                <div class="result-card">
+                    <span class="result-value" id="cards-needed">-</span>
+                    <div class="result-label">Schede QR Totali</div>
+                </div>
+                <div class="result-card">
+                    <span class="result-value" id="time-needed">-</span>
+                    <div class="result-label">Tempo Necessario</div>
+                </div>
+                <div class="result-card">
+                    <span class="result-value" id="annual-revenue">-</span>
+                    <div class="result-label">Fatturato Extra Annuale</div>
+                </div>
+            </div>
+
+            <div class="strategy-section">
+                <h3>🎯 Strategia di Distribuzione</h3>
+                <div id="distribution-strategy"></div>
+                
+                <table class="timeline-table">
+                    <thead>
+                        <tr>
+                            <th>Periodo</th>
+                            <th>Schede/Giorno</th>
+                            <th>Recensioni Target</th>
+                            <th>Rating Previsto</th>
+                            <th>Avanzamento</th>
+                        </tr>
+                    </thead>
+                    <tbody id="timeline-body">
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="success-box">
+                <h4>💰 Analisi Investimento</h4>
+                <div id="roi-analysis"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function calculateStrategy() {
+            // Ottieni i dati di input
+            const currentRating = parseFloat(document.getElementById('current-rating').value);
+            const restaurantType = document.getElementById('restaurant-type').value;
+            const locationType = document.getElementById('location-type').value;
+            const currentClients = parseInt(document.getElementById('current-clients').value);
+            const averagePrice = parseFloat(document.getElementById('average-price').value);
+            const targetingStrategy = document.getElementById('targeting-strategy').value;
+
+            // Validazione input
+            if (!currentRating || !currentClients || !averagePrice) {
+                alert('Per favore compila tutti i campi obbligatori');
+                return;
+            }
+
+            if (currentRating >= 4.7) {
+                alert('Il tuo locale ha già raggiunto 4.7 stelle! Complimenti! 🎉');
+                return;
+            }
+
+            // STIMA RECENSIONI ATTUALI basata sul rating (VALORI REALISTICI)
+            let currentReviews;
+            if (currentRating >= 4.5) {
+                currentReviews = 120; // Locale affermato con molte recensioni
+            } else if (currentRating >= 4.0) {
+                currentReviews = 180; // Locale standard con volume alto
+            } else if (currentRating >= 3.5) {
+                currentReviews = 250; // Locale con tante recensioni ma rating basso
+            } else {
+                currentReviews = 300; // Locale con problemi ma molto volume
+            }
+
+            // Calcola conversion rate
+            let conversionRate;
+            switch(targetingStrategy) {
+                case 'standard':
+                    conversionRate = 0.25;
+                    break;
+                case 'selective':
+                    conversionRate = 0.70;
+                    break;
+                case 'expert':
+                    conversionRate = 0.85;
+                    break;
+            }
+
+            // CALCOLO RECENSIONI NECESSARIE per 4.7 stelle
+            const targetRating = 4.7;
+            const currentPoints = currentReviews * currentRating;
+            
+            // Formula: (currentPoints + X*5) / (currentReviews + X) = 4.7
+            let reviewsNeeded = Math.ceil((targetRating * currentReviews - currentPoints) / (5 - targetRating));
+            
+            // Verifica e aggiusta
+            let finalRating = (currentPoints + reviewsNeeded * 5) / (currentReviews + reviewsNeeded);
+            while (finalRating < targetRating) {
+                reviewsNeeded++;
+                finalRating = (currentPoints + reviewsNeeded * 5) / (currentReviews + reviewsNeeded);
+            }
+
+            // Calcola schede necessarie
+            const cardsNeeded = Math.ceil(reviewsNeeded / conversionRate);
+
+            // Calcola tempo necessario (max 3 schede/giorno)
+            const maxDailyCards = 3;
+            const dailyCards = Math.min(maxDailyCards, Math.ceil(cardsNeeded / 365));
+            const daysNeeded = Math.ceil(cardsNeeded / dailyCards);
+            const monthsNeeded = Math.ceil(daysNeeded / 30);
+
+            // Calcola fatturato extra annuale
+            const monthlyRevenue = currentClients * averagePrice * 27; // 27 giorni lavorativi
+            const clientIncrement = averagePrice * 27; // 1 cliente extra al mese
+            const annualExtraRevenue = clientIncrement * 66; // Crescita progressiva
+
+            // Aggiorna interfaccia
+            document.getElementById('reviews-needed').textContent = reviewsNeeded;
+            document.getElementById('cards-needed').textContent = cardsNeeded;
+            document.getElementById('time-needed').textContent = monthsNeeded + ' mesi';
+            document.getElementById('annual-revenue').textContent = '€' + annualExtraRevenue.toLocaleString();
+
+            // Genera strategia
+            generateStrategy(reviewsNeeded, cardsNeeded, monthsNeeded, conversionRate, targetingStrategy, dailyCards);
+            
+            // Genera timeline
+            generateTimeline(reviewsNeeded, currentRating, currentReviews, targetRating, monthsNeeded);
+            
+            // Genera analisi ROI
+            generateROI(annualExtraRevenue, cardsNeeded);
+
+            // Mostra risultati
+            document.getElementById('results').style.display = 'block';
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function generateStrategy(reviewsNeeded, cardsNeeded, monthsNeeded, conversionRate, targetingStrategy, dailyCards) {
+            let strategyDescription;
+            switch(targetingStrategy) {
+                case 'standard':
+                    strategyDescription = "Distribuzione a tutti i clienti soddisfatti";
+                    break;
+                case 'selective':
+                    strategyDescription = "Solo clienti visibilmente entusiasti";
+                    break;
+                case 'expert':
+                    strategyDescription = "Targeting ultra-selettivo con training staff";
+                    break;
+            }
+
+            let strategy = `
+                <p><strong>📊 Analisi Automatica:</strong></p>
+                <p>• Recensioni 5⭐ necessarie: <strong>${reviewsNeeded}</strong></p>
+                <p>• Schede QR da distribuire: <strong>${cardsNeeded}</strong></p>
+                <p>• Tempo stimato: <strong>${monthsNeeded} mesi</strong></p>
+                <p>• Schede al giorno: <strong>${dailyCards}</strong></p>
+                <p>• Strategia: ${strategyDescription} (${(conversionRate*100).toFixed(0)}% conversion)</p>
+            `;
+
+            if (targetingStrategy === 'selective') {
+                strategy += `
+                    <div style="background: #e8f5e8; padding: 15px; border-radius: 8px; margin: 15px 0;">
+                        <h4 style="color: #2e7d32; margin-bottom: 10px;">🎯 STRATEGIA SELETTIVA:</h4>
+                        <ul style="margin: 0; padding-left: 20px;">
+                            <li>Clienti che complimentano spontaneamente</li>
+                            <li>Tavoli che fotografano i piatti</li>
+                            <li>Clienti che chiedono il bis</li>
+                            <li>Famiglie/coppie visibilmente soddisfatte</li>
+                        </ul>
+                    </div>
+                `;
+            } else if (targetingStrategy === 'expert') {
+                strategy += `
+                    <div style="background: #e3f2fd; padding: 15px; border-radius: 8px; margin: 15px 0;">
+                        <h4 style="color: #1976d2; margin-bottom: 10px;">🏆 STRATEGIA EXPERT:</h4>
+                        <ul style="margin: 0; padding-left: 20px;">
+                            <li>Solo dopo complimenti diretti</li>
+                            <li>Clienti che ringraziano il personale</li>
+                            <li>Momento magico dopo "piatto eccezionale"</li>
+                            <li>Training settimanale dello staff</li>
+                        </ul>
+                    </div>
+                `;
+            }
+
+            document.getElementById('distribution-strategy').innerHTML = strategy;
+        }
+
+        function generateTimeline(reviewsNeeded, currentRating, currentReviews, targetRating, monthsNeeded) {
+            const tbody = document.getElementById('timeline-body');
+            tbody.innerHTML = '';
+
+            // Determina numero di periodi
+            let periods = [];
+            if (monthsNeeded <= 6) {
+                periods = [
+                    { name: 'Mesi 1-3', reviews: Math.ceil(reviewsNeeded * 0.6) },
+                    { name: 'Mesi 4-6', reviews: Math.ceil(reviewsNeeded * 0.4) }
+                ];
+            } else if (monthsNeeded <= 12) {
+                periods = [
+                    { name: 'Trimestre 1', reviews: Math.ceil(reviewsNeeded * 0.3) },
+                    { name: 'Trimestre 2', reviews: Math.ceil(reviewsNeeded * 0.35) },
+                    { name: 'Trimestre 3', reviews: Math.ceil(reviewsNeeded * 0.25) },
+                    { name: 'Trimestre 4', reviews: Math.ceil(reviewsNeeded * 0.1) }
+                ];
+            } else {
+                const numSemestri = Math.ceil(monthsNeeded / 6);
+                for (let i = 1; i <= numSemestri; i++) {
+                    periods.push({
+                        name: `Semestre ${i}`,
+                        reviews: Math.ceil(reviewsNeeded / numSemestri)
+                    });
+                }
+            }
+
+            let cumulativeReviews = 0;
+            const currentPoints = currentReviews * currentRating;
+
+            periods.forEach((period, index) => {
+                if (index === periods.length - 1) {
+                    // Ultimo periodo: tutte le rimanenti
+                    period.reviews = reviewsNeeded - cumulativeReviews;
+                }
+                
+                cumulativeReviews += period.reviews;
+                const newPoints = cumulativeReviews * 5;
+                const totalReviews = currentReviews + cumulativeReviews;
+                const calculatedRating = (currentPoints + newPoints) / totalReviews;
+
+                const progress = Math.min(100, ((calculatedRating - currentRating) / (targetRating - currentRating)) * 100);
+
+                const cardsPerDay = period.reviews <= 50 ? '1-2' : period.reviews <= 100 ? '2-3' : '3';
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${period.name}</td>
+                        <td>${cardsPerDay}</td>
+                        <td>+${period.reviews}</td>
+                        <td>${calculatedRating.toFixed(2)}⭐</td>
+                        <td>${progress.toFixed(0)}%</td>
+                    </tr>
+                `;
+            });
+        }
+
+        function generateROI(annualRevenue, cardsNeeded) {
+            const cardCost = 0.20;
+            const serviceCost = 349 + (74.90 * 12);
+            const productionCost = cardsNeeded * cardCost;
+            const totalInvestment = serviceCost + productionCost;
+            const roi = ((annualRevenue - totalInvestment) / totalInvestment * 100);
+
+            const analysis = `
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div>
+                        <p><strong>💰 Investimento:</strong></p>
+                        <ul>
+                            <li>Servizio annuale: €${serviceCost.toFixed(0)}</li>
+                            <li>Produzione schede: €${productionCost.toFixed(0)}</li>
+                            <li><strong>Totale: €${totalInvestment.toFixed(0)}</strong></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <p><strong>📈 Ritorno:</strong></p>
+                        <ul>
+                            <li>Fatturato extra: €${annualRevenue.toLocaleString()}</li>
+                            <li>Profitto netto: €${(annualRevenue - totalInvestment).toLocaleString()}</li>
+                            <li><strong>ROI: ${roi.toFixed(0)}%</strong></li>
+                        </ul>
+                    </div>
+                </div>
+                <p style="margin-top: 15px; padding: 10px; background: #e8f5e8; border-radius: 5px;">
+                    <strong>💡 Risultato:</strong> Raggiungendo 4.7⭐ avrai un ritorno di €${(annualRevenue/totalInvestment).toFixed(1)} per ogni €1 investito.
+                </p>
+            `;
+
+            document.getElementById('roi-analysis').innerHTML = analysis;
+        }
+    </script>
+</body>
+</html>
